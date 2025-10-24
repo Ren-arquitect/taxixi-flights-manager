@@ -1,0 +1,42 @@
+[
+  {
+    "url": "https://www.aena.es/sites/Satellite?pagename=AENA_InfoAeropuertos&l=es_ES",
+    "ct": "application/json",
+    "size": 4980
+  },
+  {
+    "url": "https://cookies-api-pro.elixregtech.com/v1/auth",
+    "ct": "application/json",
+    "size": 0
+  },
+  {
+    "url": "https://cookies-api-pro.elixregtech.com/v1/auth",
+    "ct": "application/json",
+    "size": 794
+  },
+  {
+    "url": "https://cookies-api-pro.elixregtech.com/v1/cookies",
+    "ct": "application/json",
+    "size": 0
+  },
+  {
+    "url": "https://cookies-api-pro.elixregtech.com/v1/cookies",
+    "ct": "application/json",
+    "size": 14633
+  },
+  {
+    "url": "https://c.go-mpulse.net/api/config.json?key=8JN8F-DGLTC-HNFC4-EYUR8-FBQ3B&d=www.aena.es&t=5867844&v=1.720.0&sl=0&si=c8a308ab-a1c9-447f-a284-602d6b4d2479-t42h4u&plugins=AK,ConfigOverride,Continuity,PageParams,IFrameDelay,AutoXHR,SPA,History,Angular,Backbone,Ember,RT,CrossDomain,BW,PaintTiming,NavigationTiming,ResourceTiming,Memory,CACHE_RELOAD,Errors,TPAnalytics,UserTiming,Akamai,Early,EventTiming,LOGN&acao=&ak.ai=68350",
+    "ct": "application/json",
+    "size": 50
+  },
+  {
+    "url": "https://cookies-api-pro.elixregtech.com/v1/cookies",
+    "ct": "application/json",
+    "size": 133
+  },
+  {
+    "url": "https://dpm.demdex.net/id?d_visid_ver=5.5.0&d_fieldgroup=MC&d_rtbd=json&d_ver=2&d_orgid=8170525A5488E08A0A4C98C6%40AdobeOrg&d_nsid=0&ts=1760353089939",
+    "ct": "application/json;charset=utf-8",
+    "size": 363
+  }
+]

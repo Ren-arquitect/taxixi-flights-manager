@@ -1,0 +1,161 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Taxixi Flights Manager API",
+    "version": "1.0.0",
+    "description": "API interna para vuelos AENA. Autenticación por **X-Api-Key**.\n\nTiempos en **UTC**. La **service_date** se deriva en la TZ del aeropuerto."
+  },
+  "servers": [
+    { "url": "__DOCS_SERVER_URL__", "description": "Default server" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Api-Key"
+      }
+    },
+    "schemas": {
+      "Flight": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "airport": { "type": "string", "example": "FUE" },
+          "type": { "type": "string", "enum": ["arrivals", "departures"] },
+          "flight_no": { "type": "string", "example": "FR1234" },
+          "airline": { "type": "string", "nullable": true },
+          "origin": { "type": "string", "nullable": true },
+          "destination": { "type": "string", "nullable": true },
+          "scheduled_at": { "type": "string", "format": "date-time", "example": "2025-10-23T12:05:00Z" },
+          "estimated_at": { "type": "string", "format": "date-time", "nullable": true, "example": "2025-10-23T12:25:00Z" },
+          "actual_at": { "type": "string", "format": "date-time", "nullable": true, "example": "2025-10-23T12:22:00Z" },
+          "status": { "type": "string", "nullable": true, "example": "Landed" },
+          "phase": { "type": "string", "nullable": true, "example": "EN_RUTA" },
+          "belt_or_gate": { "type": "string", "nullable": true, "example": "B1" },
+          "terminal": { "type": "string", "nullable": true, "example": "T1" },
+          "aena_id": { "type": "string", "nullable": true, "example": "AENA-XYZ-0001" },
+          "airport_tz": { "type": "string", "example": "Atlantic/Canary" },
+          "service_date": { "type": "string", "format": "date", "example": "2025-10-23" },
+          "archived_at": { "type": "string", "format": "date-time", "nullable": true },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "FlightsResponse": {
+        "type": "object",
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/Flight" } },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "pagination": {
+                "type": "object",
+                "properties": {
+                  "cursor": { "type": "string", "nullable": true, "example": "102" },
+                  "next": { "type": "string", "nullable": true, "example": "152" },
+                  "count": { "type": "integer", "example": 50 }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Ping": {
+        "type": "object",
+        "properties": {
+          "ok": { "type": "boolean", "example": true },
+          "at": { "type": "string", "format": "date-time", "example": "2025-10-23T10:35:42Z" }
+        }
+      }
+    }
+  },
+  "security": [{ "ApiKey": [] }],
+  "paths": {
+    "/api/v1/ping": {
+      "get": {
+        "summary": "Ping",
+        "description": "Endpoint de salud. No requiere API Key.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Ping" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/flights/live": {
+      "get": {
+        "summary": "Vuelos activos (hoy ±12h, no archivados)",
+        "description": "Devuelve los vuelos de **hoy ±12 horas** según hora **scheduled_at** en UTC. Excluye los archivados.",
+        "parameters": [
+          { "in": "query", "name": "airport", "required": true, "schema": { "type": "string" }, "example": "FUE" },
+          { "in": "query", "name": "type", "required": true, "schema": { "type": "string", "enum": ["arrivals", "departures"] }, "example": "arrivals" },
+          { "in": "query", "name": "cursor", "required": false, "schema": { "type": "integer" }, "example": 102 },
+          { "in": "query", "name": "limit", "required": false, "schema": { "type": "integer", "default": 50, "maximum": 200 }, "example": 50 }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de vuelos activos",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FlightsResponse" }
+              }
+            }
+          },
+          "400": { "description": "Parámetros inválidos" }
+        }
+      }
+    },
+    "/api/v1/flights/day": {
+      "get": {
+        "summary": "Vuelos por día (incluye archivados)",
+        "description": "Devuelve **todos los vuelos** (activos y archivados) de la `service_date` indicada para el aeropuerto y tipo.",
+        "parameters": [
+          { "in": "query", "name": "airport", "required": true, "schema": { "type": "string" }, "example": "FUE" },
+          { "in": "query", "name": "type", "required": true, "schema": { "type": "string", "enum": ["arrivals", "departures"] }, "example": "arrivals" },
+          { "in": "query", "name": "date", "required": true, "schema": { "type": "string", "format": "date" }, "example": "2025-10-23" },
+          { "in": "query", "name": "cursor", "required": false, "schema": { "type": "integer" }, "example": 120 },
+          { "in": "query", "name": "limit", "required": false, "schema": { "type": "integer", "default": 200, "maximum": 500 }, "example": 200 }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vuelos del día solicitado",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FlightsResponse" }
+              }
+            }
+          },
+          "400": { "description": "Parámetros inválidos" }
+        }
+      }
+    },
+    "/api/v1/admin/pull": {
+      "post": {
+        "summary": "Pull bajo demanda",
+        "description": "Lanza una ingesta manual (scraper/fixture). Útil para refrescar datos on-demand.",
+        "parameters": [
+          { "in": "query", "name": "airport", "required": true, "schema": { "type": "string" }, "example": "FUE" },
+          { "in": "query", "name": "type", "required": false, "schema": { "type": "string", "enum": ["arrivals", "departures"] }, "example": "arrivals" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ejecución del pull",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object" }
+              }
+            }
+          },
+          "202": { "description": "Debounced" }
+        }
+      }
+    }
+  }
+}
